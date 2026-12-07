@@ -1,4 +1,4 @@
-// =========================================================
+// ========================================================
 // SUPABASE CONFIGURATION, CONSTANTS & SHARED STATE
 // =========================================================
 export const SUPABASE_URL = 'https://bitgjlitbtntueoemukz.supabase.co';
