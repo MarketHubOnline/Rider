@@ -1,7 +1,7 @@
 // =========================================================
 // MARKETHUB RIDER PWA: MOBILE INTERFACE, PICKUPS, DELIVERIES & EARNINGS
-// =======================================================
-import { supabaseClient } from './config.js';
+// =========================================================
+import { supabaseClient, PLACEHOLDER_IMG } from './config.js';
 import { escapeHtml, formatPeso, uploadCompressedImageToBucket, showToast } from './utils.js';
 
 let currentRiderUser = null;
@@ -25,7 +25,7 @@ async function notifyUser(userId, title, message) {
 }
 
 // =========================================================
-// PWA INSTALL & SERVICE WORKER (FIXED MOBILE VISIBILITY + GUIDE)
+// PWA INSTALL & SERVICE WORKER (MOBILE VISIBILITY + GUIDE)
 // =========================================================
 function isMobilePhoneDevice() {
   return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
@@ -64,13 +64,6 @@ function initRiderPwa() {
   });
 
   if ('serviceWorker' in navigator) {
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    });
-
     navigator.serviceWorker.register('sw.js').then(r => r.update().catch(() => {})).catch(() => {});
   }
 }
@@ -239,6 +232,7 @@ export async function riderSignOut() {
 }
 
 function updateRiderAuthView() {
+  document.getElementById('rider-loading-card')?.classList.add('hidden');
   const loggedIn = !!currentRiderUser;
   document.getElementById('rider-auth-section')?.classList.toggle('hidden', loggedIn);
 
@@ -387,37 +381,45 @@ export async function toggleRiderOnlineStatus() {
 // LOAD DASHBOARD, TABS & POLLING
 // =========================================================
 export async function loadRiderSession() {
-  if (!supabaseClient) return;
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  currentRiderUser = session?.user || null;
-
-  if (currentRiderUser) {
-    const { data: rRec } = await supabaseClient
-      .from('riders')
-      .select('*')
-      .eq('user_id', currentRiderUser.id)
-      .maybeSingle();
-    currentRiderRecord = rRec || null;
-  } else {
-    currentRiderRecord = null;
+  if (!supabaseClient) {
+    updateRiderAuthView();
+    return;
   }
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    currentRiderUser = session?.user || null;
 
-  updateRiderAuthView();
-  if (currentRiderRecord?.status === 'approved') {
-    await loadRiderDashboard();
-    startRiderPolling();
-  } else {
-    stopRiderPolling();
+    if (currentRiderUser) {
+      const { data: rRec } = await supabaseClient
+        .from('riders')
+        .select('*')
+        .eq('user_id', currentRiderUser.id)
+        .maybeSingle();
+      currentRiderRecord = rRec || null;
+    } else {
+      currentRiderRecord = null;
+    }
+
+    updateRiderAuthView();
+    if (currentRiderRecord?.status === 'approved') {
+      await loadRiderDashboard();
+      startRiderPolling();
+    } else {
+      stopRiderPolling();
+    }
+  } catch (err) {
+    console.error('loadRiderSession error:', err);
+    updateRiderAuthView();
   }
 }
 
 function startRiderPolling() {
   stopRiderPolling();
   riderPollTimer = setInterval(() => {
-    if (currentRiderUser && currentRiderRecord?.status === 'approved') {
+    if (!document.hidden && currentRiderUser && currentRiderRecord?.status === 'approved') {
       loadRiderDashboard();
     }
-  }, 10000);
+  }, 15000);
 }
 
 function stopRiderPolling() {
@@ -461,12 +463,14 @@ export async function loadRiderDashboard() {
       .eq('delivery_mode', 'platform_rider')
       .eq('pickup_status', 'waiting_pickup')
       .neq('status', 'cancelled')
-      .order('created_at', { ascending: false }),
+      .order('created_at', { ascending: false })
+      .limit(40),
     supabaseClient
       .from('orders')
       .select('*')
       .eq('rider_id', currentRiderUser.id)
       .order('created_at', { ascending: false })
+      .limit(50)
   ]);
 
   sellerMap = {};
@@ -518,18 +522,32 @@ export async function loadRiderDashboard() {
   renderCompletedHistory();
 }
 
+function getOrderThumbUrl(o) {
+  const items = Array.isArray(o?.items) ? o.items : [];
+  const firstImg = items.find(i => i?.image_url)?.image_url;
+  return firstImg || PLACEHOLDER_IMG;
+}
+
 function buildPickupCardHtml(o) {
   const seller = sellerMap[o.seller_id] || {};
   const items = Array.isArray(o.items) ? o.items : [];
   const qtySum = items.reduce((s, i) => s + Number(i.qty || 1), 0);
+  const thumbUrl = getOrderThumbUrl(o);
 
   return `
     <div class="rider-job-card is-pickup">
       <div class="rider-job-top">
-        <div>
-          <strong style="font-size:0.9rem;">Order #${escapeHtml(String(o.id).slice(0, 8).toUpperCase())}</strong>
-          <span class="badge status-pending" style="margin-left:0.35rem;">WAITING PICKUP</span>
-          <div style="font-size:0.73rem;color:var(--muted);margin-top:0.15rem;">${qtySum} item(s) • ${escapeHtml(o.shop_name || seller.shop_name || 'Seller')}</div>
+        <div class="rider-job-head-left">
+          <img src="${escapeHtml(thumbUrl)}" alt="Parcel" class="rider-item-thumb" loading="lazy" />
+          <div style="min-width:0;">
+            <div>
+              <strong style="font-size:0.88rem;">#${escapeHtml(String(o.id).slice(0, 8).toUpperCase())}</strong>
+              <span class="badge status-pending" style="margin-left:0.3rem;">PICKUP</span>
+            </div>
+            <div style="font-size:0.73rem;color:var(--muted);margin-top:0.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${qtySum} item(s) • ${escapeHtml(o.shop_name || seller.shop_name || 'Seller')}
+            </div>
+          </div>
         </div>
         <div class="rider-fee-tag">
           <div class="rider-fee-amount">${formatPeso(o.shipping_fee)}</div>
@@ -562,17 +580,23 @@ function buildPickupCardHtml(o) {
 function buildActiveCardHtml(o) {
   const seller = sellerMap[o.seller_id] || {};
   const isOut = o.status === 'out_for_delivery' || o.pickup_status === 'picked_up';
+  const thumbUrl = getOrderThumbUrl(o);
 
   return `
     <div class="rider-job-card">
       <div class="rider-job-top">
-        <div>
-          <strong style="font-size:0.9rem;">Order #${escapeHtml(String(o.id).slice(0, 8).toUpperCase())}</strong>
-          <span class="badge status-${escapeHtml(o.status)}" style="margin-left:0.35rem;">${escapeHtml(String(o.status).replace(/_/g, ' '))}</span>
-          <div style="font-size:0.73rem;color:var(--muted);margin-top:0.15rem;">
-            ${o.payment_method === 'COD'
-              ? `💵 Collect COD: <strong style="color:#b45309;">${formatPeso(o.total_amount)}</strong>`
-              : '✅ Already Paid via QR'}
+        <div class="rider-job-head-left">
+          <img src="${escapeHtml(thumbUrl)}" alt="Parcel" class="rider-item-thumb" loading="lazy" />
+          <div style="min-width:0;">
+            <div>
+              <strong style="font-size:0.88rem;">#${escapeHtml(String(o.id).slice(0, 8).toUpperCase())}</strong>
+              <span class="badge status-${escapeHtml(o.status)}" style="margin-left:0.3rem;">${escapeHtml(String(o.status).replace(/_/g, ' '))}</span>
+            </div>
+            <div style="font-size:0.73rem;color:var(--muted);margin-top:0.15rem;">
+              ${o.payment_method === 'COD'
+                ? `💵 Collect COD: <strong style="color:#b45309;">${formatPeso(o.total_amount)}</strong>`
+                : '✅ Already Paid via QR'}
+            </div>
           </div>
         </div>
         <div class="rider-fee-tag">
