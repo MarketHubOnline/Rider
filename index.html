@@ -191,7 +191,7 @@
             <h4 class="rider-sec-title">Quick Actions</h4>
             <button type="button" class="rider-view-all-btn" onclick="loadRiderDashboard()">↻ Refresh</button>
           </div>
-          <div class="rider-quick-grid-4">
+          <div id="rider-quick-grid" class="rider-quick-grid-4">
             <button type="button" class="rider-quick-tile" onclick="switchRiderTab('available')">
               <span class="rider-tile-icon green">📦</span>
               <span>Pickups (<span id="rkpi-available">0</span>)</span>
@@ -204,7 +204,7 @@
               <span class="rider-tile-icon amber">💰</span>
               <span>Earnings</span>
             </button>
-            <button type="button" class="rider-quick-tile" onclick="triggerRiderPwaInstall()">
+            <button type="button" id="rider-quick-install-tile" class="rider-quick-tile hidden" onclick="triggerRiderPwaInstall()">
               <span class="rider-tile-icon teal">📲</span>
               <span>Install App</span>
             </button>
@@ -297,7 +297,7 @@
               <span>💰 Earnings &amp; Completed History</span>
               <span id="rprof-history-chevron" style="color:var(--muted);">⌄</span>
             </button>
-            <button type="button" class="rider-menu-row" onclick="triggerRiderPwaInstall()">
+            <button type="button" id="rprof-install-menu-row" class="rider-menu-row hidden" onclick="triggerRiderPwaInstall()">
               <span>📲 Install Rider App</span>
               <span style="color:var(--muted);">›</span>
             </button>
@@ -377,6 +377,6 @@
     };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module" src="js/rider.js?v=20261207_03"></script>
+  <script type="module" src="js/rider.js?v=20261207_04"></script>
 </body>
 </html>
