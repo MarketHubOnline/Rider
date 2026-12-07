@@ -1,8 +1,11 @@
 // =========================================================
-// MARKETHUB RIDER PWA: MOBILE INTERFACE, PICKUPS, DELIVERIES & EARNINGS
+// MARKETHUB RIDER PWA: PICKUPS, 20% COMMISSION, STORE REMITTANCE CALCULATOR & TERMINATION
 // =========================================================
 import { supabaseClient, PLACEHOLDER_IMG } from './config.js';
 import { escapeHtml, formatPeso, uploadCompressedImageToBucket, showToast } from './utils.js';
+
+const RIDER_APP_COMMISSION_RATE = 0.20;
+const DEFAULT_FREE_SHIP_RIDER_FARE = 40;
 
 let currentRiderUser = null;
 let currentRiderRecord = null;
@@ -24,8 +27,44 @@ async function notifyUser(userId, title, message) {
   }).catch(() => {});
 }
 
+async function notifyAllAdmins(title, message) {
+  if (!supabaseClient) return;
+  const { data: admins } = await supabaseClient
+    .from('profiles')
+    .select('id')
+    .eq('role', 'admin');
+  for (const adm of (admins || [])) {
+    if (adm?.id) await notifyUser(adm.id, title, message);
+  }
+}
+
 // =========================================================
-// PWA INSTALL & SERVICE WORKER (MOBILE ONLY, HIDDEN ON PC & WHEN INSTALLED)
+// RIDER FARE, 20% COMMISSION & REMITTANCE HELPERS
+// =========================================================
+function getRiderGrossFare(o) {
+  const notes = String(o?.delivery_notes || '');
+  const m = notes.match(/\[Fair Rider Fare:\s*₱?([\d,]+\.?\d*)\]/i);
+  if (m && m[1]) {
+    const parsed = Number(m[1].replace(/,/g, ''));
+    if (parsed > 0) return parsed;
+  }
+  const ship = Number(o?.shipping_fee || 0);
+  return ship > 0 ? ship : DEFAULT_FREE_SHIP_RIDER_FARE;
+}
+
+function getRiderFareBreakdown(o) {
+  const grossFare = getRiderGrossFare(o);
+  const appCommission = Number((grossFare * RIDER_APP_COMMISSION_RATE).toFixed(2));
+  const riderNet = Number((grossFare - appCommission).toFixed(2));
+  return { grossFare, appCommission, riderNet };
+}
+
+function isOrderRemitted(o) {
+  return String(o?.delivery_notes || '').includes('[RIDER_REMITTED]');
+}
+
+// =========================================================
+// PWA INSTALL & SERVICE WORKER (MOBILE ONLY)
 // =========================================================
 function isMobilePhoneDevice() {
   return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
@@ -325,6 +364,11 @@ function renderRiderApplicationStatus() {
     banner.style.cssText = 'padding:0.8rem;border-radius:8px;margin-bottom:0.9rem;font-size:0.82rem;background:#fffbeb;border:1px solid #fde68a;color:#92400e;';
     banner.innerHTML = '<strong>⏸ Rider Account Suspended</strong><br/>Please contact the MarketHub Admin.';
     form.classList.add('hidden');
+  } else if (st === 'termination_requested') {
+    banner.classList.remove('hidden');
+    banner.style.cssText = 'padding:0.8rem;border-radius:8px;margin-bottom:0.9rem;font-size:0.82rem;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;';
+    banner.innerHTML = '<strong>⚠️ Account Termination Requested</strong><br/>Your request to terminate your Rider account has been sent to the Admin for final removal.';
+    form.classList.add('hidden');
   }
 }
 
@@ -346,6 +390,35 @@ export async function submitRiderApplication(e) {
   if (error) return showToast(error.message, 'error');
 
   showToast('Rider application submitted! Awaiting admin approval.');
+  await loadRiderSession();
+}
+
+export async function requestRiderTermination() {
+  if (!supabaseClient || !currentRiderUser || !currentRiderRecord) return;
+  if (myActiveOrders.length > 0) {
+    return showToast('Please complete all active deliveries before requesting account termination.', 'warning');
+  }
+  const unremitted = myCompletedOrders.filter(o => !isOrderRemitted(o));
+  if (unremitted.length > 0) {
+    return showToast('Please settle and mark all pending store remittances first.', 'warning');
+  }
+  if (!confirm('Are you sure you want to apply to terminate your MarketHub Rider account? You will no longer receive parcel pickups.')) {
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('riders')
+    .update({ status: 'termination_requested', is_online: false })
+    .eq('user_id', currentRiderUser.id);
+
+  if (error) return showToast(error.message || 'Could not submit termination request.', 'error');
+
+  await notifyAllAdmins(
+    'Rider Termination Request',
+    `Rider ${currentRiderRecord.full_name || 'Rider'} (${currentRiderRecord.phone || ''}) applied to terminate their Rider account.`
+  );
+
+  showToast('Account termination request submitted to Admin.');
   await loadRiderSession();
 }
 
@@ -484,10 +557,27 @@ export async function loadRiderDashboard() {
   myActiveOrders = mineAll.filter(o => !['delivered', 'cancelled'].includes(o.status));
   myCompletedOrders = mineAll.filter(o => o.status === 'delivered');
 
-  const totalEarned = myCompletedOrders.reduce((sum, o) => sum + Number(o.shipping_fee || 0), 0);
-  const codTotal = myCompletedOrders
-    .filter(o => o.payment_method === 'COD')
-    .reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
+  let totalGross = 0;
+  let totalCommission = 0;
+  let totalRiderNet = 0;
+  myCompletedOrders.forEach(o => {
+    const { grossFare, appCommission, riderNet } = getRiderFareBreakdown(o);
+    totalGross += grossFare;
+    totalCommission += appCommission;
+    totalRiderNet += riderNet;
+  });
+
+  // Unremitted store remittance net total
+  const unremittedOrders = myCompletedOrders.filter(o => !isOrderRemitted(o));
+  let totalPendingRemit = 0;
+  unremittedOrders.forEach(o => {
+    const { grossFare } = getRiderFareBreakdown(o);
+    if (o.payment_method === 'COD') {
+      totalPendingRemit += (Number(o.total_amount || 0) - grossFare);
+    } else {
+      totalPendingRemit -= grossFare;
+    }
+  });
 
   const setText = (id, v) => {
     const el = document.getElementById(id);
@@ -497,10 +587,11 @@ export async function loadRiderDashboard() {
   setText('rkpi-available', availablePickups.length);
   setText('rkpi-active', myActiveOrders.length);
   setText('rkpi-completed', myCompletedOrders.length);
-  setText('rkpi-earnings', formatPeso(totalEarned));
-  setText('rprof-total-earned', formatPeso(totalEarned));
+  setText('rkpi-earnings', formatPeso(totalRiderNet));
+  setText('rprof-total-earned', formatPeso(totalRiderNet));
+  setText('rprof-total-comm', formatPeso(totalCommission));
   setText('rprof-total-completed', myCompletedOrders.length);
-  setText('rider-cod-total', formatPeso(codTotal));
+  setText('rider-cod-total', formatPeso(Math.max(0, totalPendingRemit)));
   setText(
     'rider-banner-headline',
     availablePickups.length > 0
@@ -522,9 +613,9 @@ export async function loadRiderDashboard() {
   renderHomePreviews();
   renderAvailablePickups();
   renderActiveDeliveries();
+  renderStoreRemittanceCalculator();
   renderCompletedHistory();
 }
-
 
 function extractWeightLabel(o) {
   const notes = String(o?.delivery_notes || '');
@@ -546,6 +637,8 @@ function buildPickupCardHtml(o) {
   const items = Array.isArray(o.items) ? o.items : [];
   const qtySum = items.reduce((s, i) => s + Number(i.qty || 1), 0);
   const thumbUrl = getOrderThumbUrl(o);
+  const { grossFare, appCommission, riderNet } = getRiderFareBreakdown(o);
+  const isFreeShipPromo = Number(o.shipping_fee || 0) === 0;
 
   return `
     <div class="rider-job-card is-pickup">
@@ -556,6 +649,7 @@ function buildPickupCardHtml(o) {
             <div>
               <strong style="font-size:0.88rem;">#${escapeHtml(String(o.id).slice(0, 8).toUpperCase())}</strong>
               <span class="badge status-pending" style="margin-left:0.3rem;">PICKUP</span>
+              ${isFreeShipPromo ? '<span class="badge ship-free" style="margin-left:0.25rem;">Protected Fare</span>' : ''}
             </div>
             <div style="font-size:0.73rem;color:var(--muted);margin-top:0.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
               ${qtySum} item(s) • ⚖️ ${escapeHtml(extractWeightLabel(o))} • ${escapeHtml(o.shop_name || seller.shop_name || 'Seller')}
@@ -563,8 +657,8 @@ function buildPickupCardHtml(o) {
           </div>
         </div>
         <div class="rider-fee-tag">
-          <div class="rider-fee-amount">${formatPeso(o.shipping_fee)}</div>
-          <div class="rider-fee-sub">Delivery Fee</div>
+          <div class="rider-fee-amount">${formatPeso(riderNet)}</div>
+          <div class="rider-fee-sub">Net (Gross ${formatPeso(grossFare)} − 20%)</div>
         </div>
       </div>
 
@@ -580,7 +674,8 @@ function buildPickupCardHtml(o) {
       </div>
 
       <div class="rider-job-meta-row">
-        <span>${o.payment_method === 'COD' ? `💵 Collect COD: <strong>${formatPeso(o.total_amount)}</strong>` : '✅ Paid via QR'}</span>
+        <span>${o.payment_method === 'COD' ? `💵 Collect COD: <strong>${formatPeso(o.total_amount)}</strong>` : '✅ Paid via QR (No COD)'}</span>
+        <span style="font-size:0.71rem;color:var(--muted);">App Fee (20%): ${formatPeso(appCommission)}</span>
       </div>
 
       <div class="rider-job-actions">
@@ -594,6 +689,7 @@ function buildActiveCardHtml(o) {
   const seller = sellerMap[o.seller_id] || {};
   const isOut = o.status === 'out_for_delivery' || o.pickup_status === 'picked_up';
   const thumbUrl = getOrderThumbUrl(o);
+  const { grossFare, riderNet } = getRiderFareBreakdown(o);
 
   return `
     <div class="rider-job-card">
@@ -613,8 +709,8 @@ function buildActiveCardHtml(o) {
           </div>
         </div>
         <div class="rider-fee-tag">
-          <div class="rider-fee-amount">${formatPeso(o.shipping_fee)}</div>
-          <div class="rider-fee-sub">Your Fee</div>
+          <div class="rider-fee-amount">${formatPeso(riderNet)}</div>
+          <div class="rider-fee-sub">Net (Gross ${formatPeso(grossFare)})</div>
         </div>
       </div>
 
@@ -641,6 +737,147 @@ function buildActiveCardHtml(o) {
       </div>
     </div>
   `;
+}
+
+// =========================================================
+// STORE REMITTANCE CALCULATOR (AUTO-DEDUCTS PAID RECEIPTS)
+// =========================================================
+function renderStoreRemittanceCalculator() {
+  const box = document.getElementById('rider-remittance-list');
+  if (!box) return;
+
+  const pending = myCompletedOrders.filter(o => !isOrderRemitted(o));
+  if (!pending.length) {
+    box.innerHTML = `<div class="empty-state" style="padding:1.1rem;font-size:0.82rem;">✅ All delivered orders have been remitted to their stores!</div>`;
+    return;
+  }
+
+  const byStore = {};
+  pending.forEach(o => {
+    const sid = o.seller_id || 'unknown';
+    (byStore[sid] ||= []).push(o);
+  });
+
+  box.innerHTML = Object.entries(byStore).map(([sid, orders]) => {
+    const seller = sellerMap[sid] || {};
+    const shopName = orders[0]?.shop_name || seller.shop_name || 'Verified Store';
+
+    let codCollected = 0;
+    let storeGrossRiderFare = 0;
+    let storeAppComm = 0;
+    let storeRiderNet = 0;
+
+    const linesHtml = orders.map(o => {
+      const { grossFare, appCommission, riderNet } = getRiderFareBreakdown(o);
+      storeGrossRiderFare += grossFare;
+      storeAppComm += appCommission;
+      storeRiderNet += riderNet;
+
+      const isCod = o.payment_method === 'COD';
+      const orderAmt = Number(o.total_amount || 0);
+      if (isCod) codCollected += orderAmt;
+
+      const netStoreDelta = isCod ? (orderAmt - grossFare) : -grossFare;
+
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.42rem 0;border-bottom:1px dashed #e2e8f0;font-size:0.78rem;gap:0.5rem;">
+          <div>
+            <strong>#${escapeHtml(String(o.id).slice(0, 8).toUpperCase())}</strong>
+            <span class="badge ${isCod ? 'status-pending' : 'status-delivered'}" style="font-size:0.62rem;margin-left:0.25rem;">
+              ${isCod ? 'COD' : 'PAID TO STORE'}
+            </span>
+            <div style="font-size:0.7rem;color:var(--muted);">
+              ${isCod ? `Collected ${formatPeso(orderAmt)} − Fare ${formatPeso(grossFare)}` : `Paid Online • Auto-deduct Fare −${formatPeso(grossFare)}`}
+            </div>
+          </div>
+          <strong style="color:${netStoreDelta >= 0 ? 'var(--text)' : '#15803d'};white-space:nowrap;">
+            ${netStoreDelta >= 0 ? formatPeso(netStoreDelta) : `−${formatPeso(Math.abs(netStoreDelta))}`}
+          </strong>
+        </div>
+      `;
+    }).join('');
+
+    const netToRemit = codCollected - storeGrossRiderFare;
+    const safeRemitDue = Math.max(0, netToRemit);
+
+    return `
+      <div style="border:1.5px solid #bbf7d0;background:#ffffff;border-radius:12px;padding:0.9rem;margin-bottom:0.8rem;">
+        <div class="row-between" style="margin-bottom:0.45rem;">
+          <strong style="font-size:0.9rem;color:var(--primary-deep);">🏪 ${escapeHtml(shopName)}</strong>
+          <span class="badge seller">${orders.length} receipt${orders.length > 1 ? 's' : ''}</span>
+        </div>
+
+        <div style="margin-bottom:0.55rem;">${linesHtml}</div>
+
+        <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:0.65rem;font-size:0.79rem;line-height:1.5;">
+          <div class="row-between"><span>COD Cash Collected:</span><strong>${formatPeso(codCollected)}</strong></div>
+          <div class="row-between"><span>Less Total Rider Fare (incl. Free Ship):</span><strong style="color:#15803d;">−${formatPeso(storeGrossRiderFare)}</strong></div>
+          <div class="row-between" style="border-top:1px dashed #86efac;margin-top:0.3rem;padding-top:0.3rem;font-size:0.88rem;">
+            <strong>${netToRemit >= 0 ? '💵 Net Amount to Pay Store:' : '💰 Store Owes Rider:'}</strong>
+            <strong style="color:#ea580c;font-size:0.98rem;">${formatPeso(Math.abs(netToRemit))}</strong>
+          </div>
+          <div style="font-size:0.71rem;color:var(--text-secondary);margin-top:0.25rem;">
+            Your Take-Home (80%): <strong>${formatPeso(storeRiderNet)}</strong> • App 20% Commission: <strong>${formatPeso(storeAppComm)}</strong>
+          </div>
+        </div>
+
+        ${netToRemit > 0 ? `
+          <div style="margin-top:0.55rem;display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+            <input type="number" step="0.01" min="0" placeholder="Cash given ₱" oninput="calcRemitChange('${escapeHtml(sid)}', ${safeRemitDue}, this.value)" style="flex:1;min-width:110px;padding:0.35rem 0.55rem;font-size:0.8rem;" />
+            <span id="remit-change-${escapeHtml(sid)}" style="font-size:0.76rem;font-weight:700;color:var(--primary-dark);">Change: ₱0.00</span>
+          </div>
+        ` : ''}
+
+        <button type="button" class="shop-cta sm" style="width:100%;margin-top:0.6rem;" onclick="markStoreRemitted('${escapeHtml(sid)}')">
+          ✓ Mark Remitted to ${escapeHtml(shopName)}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+export function calcRemitChange(sellerId, dueAmount, cashGivenRaw) {
+  const el = document.getElementById(`remit-change-${sellerId}`);
+  if (!el) return;
+  const cash = Number(cashGivenRaw || 0);
+  const diff = cash - Number(dueAmount || 0);
+  if (!cashGivenRaw) {
+    el.textContent = 'Change: ₱0.00';
+    el.style.color = 'var(--primary-dark)';
+  } else if (diff >= 0) {
+    el.textContent = `Change: ${formatPeso(diff)}`;
+    el.style.color = '#15803d';
+  } else {
+    el.textContent = `Short: ${formatPeso(Math.abs(diff))}`;
+    el.style.color = 'var(--danger)';
+  }
+}
+
+export async function markStoreRemitted(sellerId) {
+  if (!supabaseClient || !currentRiderUser) return;
+  const targetOrders = myCompletedOrders.filter(
+    o => String(o.seller_id) === String(sellerId) && !isOrderRemitted(o)
+  );
+  if (!targetOrders.length) return;
+
+  const shopName = targetOrders[0]?.shop_name || 'this store';
+  if (!confirm(`Confirm you have remitted the balance to ${shopName}? These ${targetOrders.length} receipt(s) will be cleared from your pending remit list.`)) {
+    return;
+  }
+
+  for (const o of targetOrders) {
+    const prevNotes = String(o.delivery_notes || '').trim();
+    const nextNotes = `${prevNotes} [RIDER_REMITTED]`.trim();
+    const { error } = await supabaseClient
+      .from('orders')
+      .update({ delivery_notes: nextNotes })
+      .eq('id', o.id)
+      .eq('rider_id', currentRiderUser.id);
+    if (error) return showToast(error.message, 'error');
+  }
+
+  showToast(`Remittance settled for ${shopName}!`);
+  await loadRiderDashboard();
 }
 
 function renderHomePreviews() {
@@ -693,18 +930,24 @@ function renderCompletedHistory() {
     return;
   }
 
-  box.innerHTML = myCompletedOrders.map(o => `
-    <div style="border-bottom:1px solid var(--border);padding:0.7rem 0;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-      <div>
-        <strong style="font-size:0.84rem;">#${escapeHtml(String(o.id).slice(0, 8).toUpperCase())}</strong> • <span style="font-size:0.8rem;">${escapeHtml(o.shop_name)} → ${escapeHtml(o.buyer_name)}</span>
-        <div style="font-size:0.72rem;color:var(--muted);">${new Date(o.created_at).toLocaleString()} • ${escapeHtml(o.payment_method)}</div>
+  box.innerHTML = myCompletedOrders.map(o => {
+    const { grossFare, appCommission, riderNet } = getRiderFareBreakdown(o);
+    const remitted = isOrderRemitted(o);
+    return `
+      <div style="border-bottom:1px solid var(--border);padding:0.7rem 0;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:0.84rem;">#${escapeHtml(String(o.id).slice(0, 8).toUpperCase())}</strong>
+          ${remitted ? '<span class="badge status-delivered" style="font-size:0.62rem;margin-left:0.25rem;">Remitted</span>' : '<span class="badge status-pending" style="font-size:0.62rem;margin-left:0.25rem;">To Remit</span>'}
+          • <span style="font-size:0.8rem;">${escapeHtml(o.shop_name)} → ${escapeHtml(o.buyer_name)}</span>
+          <div style="font-size:0.72rem;color:var(--muted);">${new Date(o.created_at).toLocaleString()} • ${escapeHtml(o.payment_method)} • Gross ${formatPeso(grossFare)} − 20% (${formatPeso(appCommission)})</div>
+        </div>
+        <div style="text-align:right;">
+          <strong style="color:var(--primary-dark);">+${formatPeso(riderNet)}</strong>
+          ${o.proof_of_delivery_url ? `<div style="font-size:0.72rem;"><a href="${escapeHtml(o.proof_of_delivery_url)}" target="_blank">📸 View POD</a></div>` : ''}
+        </div>
       </div>
-      <div style="text-align:right;">
-        <strong style="color:var(--primary-dark);">+${formatPeso(o.shipping_fee)}</strong>
-        ${o.proof_of_delivery_url ? `<div style="font-size:0.72rem;"><a href="${escapeHtml(o.proof_of_delivery_url)}" target="_blank">📸 View POD</a></div>` : ''}
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 // =========================================================
@@ -822,7 +1065,7 @@ async function completeDelivery(orderId, podUrl) {
     await notifyUser(ord.seller_id, 'Order Delivered by Rider', `Order #${code} was successfully delivered to ${ord.buyer_name}.`);
   }
 
-  showToast('Delivery completed! Shipping fee added to your earnings.');
+  showToast('Delivery completed! Net fare (80%) added to your earnings.');
   await loadRiderDashboard();
 }
 
@@ -835,11 +1078,14 @@ Object.assign(window, {
   riderHandleAuthSubmit,
   riderSignOut,
   submitRiderApplication,
+  requestRiderTermination,
   toggleRiderOnlineStatus,
   switchRiderTab,
   toggleEarningsHistoryPanel,
   openRiderEarningsHistory,
   loadRiderDashboard,
+  calcRemitChange,
+  markStoreRemitted,
   acceptPickupOrder,
   markOrderOutForDelivery,
   triggerDeliveredWithPod,
