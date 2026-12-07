@@ -3,7 +3,7 @@
   "name": "MarketHub Rider — Delivery & Pickup App",
   "short_name": "MH Rider",
   "description": "Dedicated delivery & parcel pickup app for MarketHub Riders.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f9f6",
