@@ -1,0 +1,610 @@
+/* =========================================================
+   MARKETHUB RIDER — MOBILE-FIRST APP INTERFACE
+   Layout inspired by modern mobile ride/delivery app UI
+   Color Palette: MarketHub Fresh Green & Orange
+   ========================================================= */
+
+body.rider-body {
+  margin: 0;
+  background: #dfe9e3;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 0;
+}
+
+.rider-app-shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  background: #f5f9f6;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 36px rgba(15, 61, 34, 0.14);
+  padding-bottom: 78px;
+}
+
+/* Top Mobile App Bar */
+.rider-topbar {
+  background: linear-gradient(135deg, #0f4c29 0%, #15803d 65%, #16a34a 100%);
+  color: #ffffff;
+  padding: 0.72rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  box-shadow: 0 3px 14px rgba(15, 61, 34, 0.22);
+}
+
+.rider-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.rider-topbar-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #15803d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.rider-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rider-install-pill {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.34rem 0.72rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
+}
+
+.rider-store-link {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  padding: 0.32rem 0.68rem;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.rider-store-link:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+/* Main Mobile Content Area */
+.rider-main {
+  flex: 1;
+  padding: 0.9rem 0.9rem 1.25rem;
+}
+
+/* Auth & Application Cards */
+.rider-mobile-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem 1.1rem;
+  box-shadow: var(--shadow-sm);
+  margin-top: 0.5rem;
+}
+
+/* Profile Header Row (Screen 1 & 2 top area) */
+.rider-hero-profile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.15rem 0.85rem;
+}
+
+.rider-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  min-width: 0;
+}
+
+.rider-avatar-lg {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #16a34a, #0f4c29);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+}
+
+.rider-hero-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rider-hero-sub {
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 0.1rem;
+}
+
+.rider-status-pill {
+  border-radius: 999px;
+  padding: 0.34rem 0.72rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  flex-shrink: 0;
+}
+.rider-status-pill.is-online {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #86efac;
+}
+
+/* Featured Green Banner Card (replaces blue promo card in Screen 1) */
+.rider-featured-banner {
+  background: linear-gradient(135deg, #0f4c29 0%, #15803d 60%, #16a34a 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 1.1rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.95rem;
+  box-shadow: 0 8px 20px rgba(15, 76, 41, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+
+.rider-featured-banner::after {
+  content: "";
+  position: absolute;
+  right: -24px;
+  bottom: -24px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.rider-featured-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0 0 0.25rem;
+}
+
+.rider-featured-sub {
+  font-size: 0.77rem;
+  opacity: 0.9;
+  margin: 0 0 0.65rem;
+}
+
+.rider-featured-link {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  padding: 0.36rem 0.78rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.rider-featured-badge-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  flex-shrink: 0;
+}
+
+/* 3-Column Stat Pills (Screen 2 Today's Stats) */
+.rider-stats-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.rider-stat-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.72rem 0.5rem;
+  text-align: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.rider-stat-label {
+  font-size: 0.69rem;
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.rider-stat-val {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--primary-deep);
+  margin-top: 0.28rem;
+}
+
+/* Section Heading Row */
+.rider-sec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.25rem 0 0.55rem;
+}
+
+.rider-sec-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0;
+}
+
+.rider-view-all-btn {
+  background: transparent;
+  color: var(--primary-dark);
+  border: none;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+/* 2x2 Quick Action Pills (Screen 1 & 2 Bookings Grid) */
+.rider-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.rider-quick-pill {
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.68rem 0.7rem;
+  font-size: 0.79rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  box-shadow: var(--shadow-xs);
+}
+.rider-quick-pill:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-deep);
+}
+
+/* Route-Style Order / Pickup Cards (Screen 1 & 2 Cards) */
+.rider-job-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.9rem;
+  margin-bottom: 0.72rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.rider-job-card.is-pickup {
+  border-color: #86efac;
+  background: linear-gradient(180deg, #ffffff 0%, #f6fef9 100%);
+}
+
+.rider-job-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.rider-fee-tag {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.rider-fee-amount {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #ea580c;
+  line-height: 1.1;
+}
+
+.rider-fee-sub {
+  font-size: 0.66rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.rider-route-box {
+  position: relative;
+  padding-left: 1.35rem;
+  margin: 0.55rem 0 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.rider-route-box::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  bottom: 10px;
+  border-left: 2px dashed #94a3b8;
+}
+
+.rider-route-point {
+  position: relative;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.rider-route-dot {
+  position: absolute;
+  left: -1.35rem;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.58rem;
+  font-weight: 800;
+}
+
+.rider-route-dot.pickup {
+  background: #dcfce7;
+  color: #15803d;
+  border: 2px solid #16a34a;
+}
+
+.rider-route-dot.dropoff {
+  background: #ffedd5;
+  color: #ea580c;
+  border: 2px solid #f97316;
+}
+
+.rider-job-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.rider-job-actions {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+  flex-wrap: wrap;
+}
+.rider-job-actions button {
+  flex: 1;
+  min-width: 120px;
+}
+
+/* Sticky Online / Offline Action Bar (Screen 2 bottom button) */
+.rider-online-bar {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.55rem;
+  margin-top: 0.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.rider-online-cta {
+  width: 100%;
+  border-radius: 10px;
+  padding: 0.72rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #0f4c29, #16a34a);
+  color: #ffffff;
+}
+.rider-online-cta.is-offline {
+  background: #475569;
+}
+
+/* Profile Tab (Screen 3 layout in MarketHub Green) */
+.rider-profile-header-card {
+  background: linear-gradient(135deg, #0f4c29 0%, #15803d 100%);
+  color: #ffffff;
+  border-radius: 16px 16px 0 0;
+  padding: 1.1rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.rider-profile-totals-bar {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 16px 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0.85rem 0.5rem;
+  margin-bottom: 0.9rem;
+  text-align: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.rider-profile-total-col span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.rider-profile-total-col strong {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--primary-deep);
+  margin-top: 0.2rem;
+}
+
+.rider-menu-list {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 0.9rem;
+}
+
+.rider-menu-row {
+  width: 100%;
+  background: #ffffff;
+  color: var(--text);
+  border: none;
+  border-bottom: 1px solid #eef4f0;
+  border-radius: 0;
+  padding: 0.88rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+}
+.rider-menu-row:last-child {
+  border-bottom: none;
+}
+.rider-menu-row:hover {
+  background: var(--primary-soft);
+}
+.rider-menu-row.is-danger {
+  color: var(--danger);
+}
+
+/* Fixed Mobile Bottom Navigation Bar */
+.rider-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: 62px;
+  background: #ffffff;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 16px rgba(15, 61, 34, 0.1);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  z-index: 80;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.rider-bnav-btn {
+  position: relative;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 0;
+  padding: 0.35rem 0.25rem;
+  font-size: 0.67rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+}
+.rider-bnav-btn:hover,
+.rider-bnav-btn.active {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+.rider-bnav-icon {
+  font-size: 1.18rem;
+  line-height: 1;
+}
+.rider-bnav-badge {
+  position: absolute;
+  top: 5px;
+  right: 22%;
+  background: #ea580c;
+  color: #ffffff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  body.rider-body {
+    background: #f5f9f6;
+  }
+  .rider-app-shell {
+    box-shadow: none;
+  }
+}
