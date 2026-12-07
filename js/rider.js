@@ -25,7 +25,7 @@ async function notifyUser(userId, title, message) {
 }
 
 // =========================================================
-// PWA INSTALL & SERVICE WORKER (MOBILE VISIBILITY + GUIDE)
+// PWA INSTALL & SERVICE WORKER (MOBILE ONLY, HIDDEN ON PC & WHEN INSTALLED)
 // =========================================================
 function isMobilePhoneDevice() {
   return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
@@ -40,10 +40,12 @@ function isRiderPwaInstalled() {
 }
 
 function updateRiderInstallBtnVisibility() {
-  const btn = document.getElementById('rider-install-btn');
-  if (!btn) return;
-  const shouldShow = !isRiderPwaInstalled() && (Boolean(deferredRiderInstallPrompt) || isMobilePhoneDevice());
-  btn.classList.toggle('hidden', !shouldShow);
+  const showInstall = isMobilePhoneDevice() && !isRiderPwaInstalled();
+
+  document.getElementById('rider-install-btn')?.classList.toggle('hidden', !showInstall);
+  document.getElementById('rider-quick-install-tile')?.classList.toggle('hidden', !showInstall);
+  document.getElementById('rprof-install-menu-row')?.classList.toggle('hidden', !showInstall);
+  document.getElementById('rider-quick-grid')?.classList.toggle('is-3col', !showInstall);
 }
 
 function initRiderPwa() {
@@ -280,6 +282,7 @@ function updateRiderAuthView() {
   } else {
     renderOnlineToggleUI();
   }
+  updateRiderInstallBtnVisibility();
 }
 
 function renderRiderApplicationStatus() {
