@@ -1,6 +1,6 @@
 // =========================================================
 // MARKETHUB RIDER PWA: MOBILE INTERFACE, PICKUPS, DELIVERIES & EARNINGS
-// ========================================================
+// =======================================================
 import { supabaseClient } from './config.js';
 import { escapeHtml, formatPeso, uploadCompressedImageToBucket, showToast } from './utils.js';
 
