@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MarketHub Rider — Parcel Pickup &amp; Delivery App</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <meta name="theme-color" content="#0f4c29" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MH Rider" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
+  <link rel="preconnect" href="https://bitgjlitbtntueoemukz.supabase.co" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/dashboards.css" />
+  <link rel="stylesheet" href="css/rider.css" />
+</head>
+<body class="rider-body">
+  <div class="rider-app-shell">
+    <!-- TOP MOBILE APP HEADER -->
+    <header class="rider-topbar">
+      <div class="rider-topbar-brand" onclick="window.location.reload()">
+        <span class="rider-topbar-icon">🛵</span>
+        <span>MarketHub <span style="font-weight:500;font-size:0.8rem;opacity:0.9;">Rider</span></span>
+      </div>
+
+      <div class="rider-topbar-actions">
+        <button type="button" id="rider-install-btn" class="rider-install-pill hidden" onclick="triggerRiderPwaInstall()" title="Install MarketHub Rider App">
+          📲 <span>Install App</span>
+        </button>
+        <a href="https://markethubonline.github.io/Market_Hub_Shop_Online/" class="rider-store-link">← Store</a>
+      </div>
+    </header>
+
+    <main class="rider-main">
+      <!-- INITIAL LOADING STATE -->
+      <section id="rider-loading-card" class="rider-mobile-card" style="text-align:center;padding:2rem 1rem;">
+        <div style="font-size:2rem;margin-bottom:0.4rem;">🛵</div>
+        <div style="font-weight:700;color:var(--primary-deep);font-size:0.95rem;">Loading MarketHub Rider...</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem;">Checking your rider session</div>
+      </section>
+
+      <!-- 1. AUTH SECTION (SIGN IN OR CREATE RIDER ACCOUNT) -->
+      <section id="rider-auth-section" class="rider-mobile-card hidden">
+        <h2 style="margin:0 0 0.25rem;color:var(--primary-deep);font-size:1.2rem;">🛵 MarketHub Rider</h2>
+        <p style="margin:0 0 0.85rem;font-size:0.81rem;color:var(--muted);">Sign in or create an account first, then complete your Rider Application.</p>
+
+        <div class="auth-tabs">
+          <button type="button" id="rider-tab-signin" class="auth-tab active" onclick="switchRiderAuthTab('signin')">Sign In</button>
+          <button type="button" id="rider-tab-signup" class="auth-tab" onclick="switchRiderAuthTab('signup')">Create Account</button>
+        </div>
+
+        <button type="button" class="google-btn" onclick="riderSignInWithGoogle()">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Continue with Google
+        </button>
+
+        <div class="auth-divider">or continue with email</div>
+
+        <div id="rider-auth-msg" class="hidden" style="padding:0.65rem 0.8rem;border-radius:8px;margin-bottom:0.8rem;font-size:0.81rem;line-height:1.4;"></div>
+
+        <form onsubmit="if(window.__riderSubmit){return window.__riderSubmit(event);} event.preventDefault(); const b=document.getElementById('rider-auth-msg'); if(b){b.classList.remove('hidden'); b.style.cssText='padding:0.65rem 0.8rem;border-radius:8px;margin-bottom:0.8rem;font-size:0.81rem;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;'; b.textContent='Error: js/rider.js did not load. Please refresh the page.';} return false;">
+          <div id="rider-signup-name-wrap" class="hidden" style="margin-bottom:0.75rem;">
+            <label class="field-label">Full Name *</label>
+            <input type="text" id="rider-signup-name" placeholder="Juan Dela Cruz" />
+          </div>
+          <div style="margin-bottom:0.75rem;">
+            <label class="field-label">Email Address *</label>
+            <input type="email" id="rider-login-email" required placeholder="rider@example.com" />
+          </div>
+          <div style="margin-bottom:0.9rem;">
+            <label class="field-label">Password *</label>
+            <input type="password" id="rider-login-pass" required minlength="6" placeholder="Minimum 6 characters" />
+          </div>
+          <button type="submit" id="rider-auth-submit-btn" class="shop-cta" style="width:100%;">Sign In to Rider App</button>
+        </form>
+      </section>
+
+      <!-- 2. RIDER APPLICATION / STATUS SECTION -->
+      <section id="rider-apply-section" class="rider-mobile-card hidden">
+        <div class="row-between" style="margin-bottom:0.4rem;">
+          <h2 style="margin:0;color:var(--primary-deep);font-size:1.15rem;">🛵 Apply as a Rider</h2>
+          <button type="button" class="danger-outline sm" onclick="riderSignOut()">Log out</button>
+        </div>
+        <p style="margin:0 0 0.85rem;font-size:0.81rem;color:var(--muted);">Earn 100% of the delivery shipping fee per parcel you pick up and deliver.</p>
+
+        <div id="rider-apply-banner" class="hidden" style="padding:0.8rem;border-radius:8px;margin-bottom:0.9rem;font-size:0.82rem;line-height:1.45;"></div>
+
+        <form id="rider-apply-form" onsubmit="submitRiderApplication(event)">
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div>
+              <label class="field-label">Full Name *</label>
+              <input type="text" id="apply-rider-name" required placeholder="e.g. Juan Dela Cruz" />
+            </div>
+            <div>
+              <label class="field-label">Mobile Number *</label>
+              <input type="text" id="apply-rider-phone" required placeholder="09XX-XXX-XXXX" />
+            </div>
+            <div>
+              <label class="field-label">Vehicle Type *</label>
+              <select id="apply-rider-vehicle">
+                <option value="Motorcycle">🏍️ Motorcycle</option>
+                <option value="Tricycle">🛺 Tricycle</option>
+                <option value="E-Bike">⚡ E-Bike</option>
+                <option value="Van / Car">🚐 Van / Car</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Plate Number</label>
+              <input type="text" id="apply-rider-plate" placeholder="e.g. ABC 1234" />
+            </div>
+            <div>
+              <label class="field-label">Service Area / Barangays *</label>
+              <input type="text" id="apply-rider-area" required placeholder="e.g. Roxas, Dangay, Poblacion, Bongabong" />
+            </div>
+          </div>
+          <button type="submit" id="apply-rider-submit-btn" class="shop-cta" style="width:100%;margin-top:1rem;">Submit Rider Application</button>
+        </form>
+      </section>
+
+      <!-- 3. APPROVED RIDER MOBILE DASHBOARD -->
+      <section id="rider-dashboard-section" class="hidden">
+
+        <!-- TAB 1: HOME -->
+        <div id="rtab-home">
+          <div class="rider-hero-profile">
+            <div class="rider-hero-left" onclick="switchRiderTab('profile')" style="cursor:pointer;">
+              <div class="rider-avatar-lg" id="rider-avatar-initial">R</div>
+              <div style="min-width:0;">
+                <div class="rider-hero-name" id="rider-display-name">Rider</div>
+                <div class="rider-hero-sub" id="rider-hero-vehicle">Motorcycle • Active Rider</div>
+              </div>
+            </div>
+            <button type="button" id="rider-online-toggle" class="rider-status-pill is-online" onclick="toggleRiderOnlineStatus()">
+              🟢 Online
+            </button>
+          </div>
+
+          <div class="rider-featured-banner">
+            <div>
+              <h3 class="rider-featured-title" id="rider-banner-headline">0 Pickups Waiting Nearby</h3>
+              <p class="rider-featured-sub">Accept parcels from local shops and earn 100% of the delivery fee.</p>
+              <button type="button" class="rider-featured-link" onclick="switchRiderTab('available')">
+                Explore Pickups →
+              </button>
+            </div>
+            <div class="rider-featured-badge-icon">📦</div>
+          </div>
+
+          <div class="rider-stats-3">
+            <div class="rider-stat-box" onclick="switchRiderTab('profile')" style="cursor:pointer;">
+              <div class="rider-stat-label">Total Earned</div>
+              <div class="rider-stat-val" id="rkpi-earnings">₱0.00</div>
+            </div>
+            <div class="rider-stat-box" onclick="switchRiderTab('active')" style="cursor:pointer;">
+              <div class="rider-stat-label">Active Trips</div>
+              <div class="rider-stat-val" id="rkpi-active">0</div>
+            </div>
+            <div class="rider-stat-box" onclick="switchRiderTab('profile')" style="cursor:pointer;">
+              <div class="rider-stat-label">Completed</div>
+              <div class="rider-stat-val" id="rkpi-completed">0</div>
+            </div>
+          </div>
+
+          <div class="rider-sec-row">
+            <h4 class="rider-sec-title">Quick Actions</h4>
+            <button type="button" class="rider-view-all-btn" onclick="loadRiderDashboard()">↻ Refresh</button>
+          </div>
+          <div class="rider-quick-grid">
+            <button type="button" class="rider-quick-pill" onclick="switchRiderTab('available')">
+              <span>📦</span>
+              <span>Available (<span id="rkpi-available">0</span>)</span>
+            </button>
+            <button type="button" class="rider-quick-pill" onclick="switchRiderTab('active')">
+              <span>🛵</span>
+              <span>My Deliveries</span>
+            </button>
+            <button type="button" class="rider-quick-pill" onclick="switchRiderTab('profile'); openRiderEarningsHistory();">
+              <span>💰</span>
+              <span>Earnings</span>
+            </button>
+            <button type="button" class="rider-quick-pill" onclick="triggerRiderPwaInstall()">
+              <span>📲</span>
+              <span>Install App</span>
+            </button>
+          </div>
+
+          <div class="rider-sec-row">
+            <h4 class="rider-sec-title">On Going Deliveries</h4>
+            <button type="button" class="rider-view-all-btn" onclick="switchRiderTab('active')">View All ▸</button>
+          </div>
+          <div id="rider-home-ongoing-preview"></div>
+
+          <div class="rider-sec-row" style="margin-top:0.5rem;">
+            <h4 class="rider-sec-title">Available Pickups</h4>
+            <button type="button" class="rider-view-all-btn" onclick="switchRiderTab('available')">View All ▸</button>
+          </div>
+          <div id="rider-home-pickups-preview"></div>
+
+          <div class="rider-online-bar">
+            <button type="button" id="rider-bottom-online-btn" class="rider-online-cta" onclick="toggleRiderOnlineStatus()">
+              <span>»</span>
+              <span id="rider-bottom-online-label">Online — Ready for Pickups</span>
+              <span>›</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: AVAILABLE PICKUPS -->
+        <div id="rtab-available" class="hidden">
+          <div class="rider-sec-row" style="margin-bottom:0.75rem;">
+            <div>
+              <h3 style="margin:0;font-size:1.05rem;color:var(--primary-deep);">📦 Available Pickups</h3>
+              <p style="margin:0.15rem 0 0;font-size:0.76rem;color:var(--muted);">Tap Accept Pickup to claim a parcel delivery.</p>
+            </div>
+            <button type="button" class="secondary sm" onclick="loadRiderDashboard()">↻ Refresh</button>
+          </div>
+          <div id="rider-available-list"></div>
+        </div>
+
+        <!-- TAB 3: MY ACTIVE DELIVERIES -->
+        <div id="rtab-active" class="hidden">
+          <div class="rider-sec-row" style="margin-bottom:0.75rem;">
+            <div>
+              <h3 style="margin:0;font-size:1.05rem;color:var(--primary-deep);">🛵 My Deliveries</h3>
+              <p style="margin:0.15rem 0 0;font-size:0.76rem;color:var(--muted);">Pick up from shop, mark Out for Delivery, and upload Proof of Delivery.</p>
+            </div>
+            <button type="button" class="secondary sm" onclick="loadRiderDashboard()">↻ Refresh</button>
+          </div>
+          <div id="rider-active-list"></div>
+        </div>
+
+        <!-- TAB 4: PROFILE & EARNINGS -->
+        <div id="rtab-profile" class="hidden">
+          <div class="rider-profile-header-card">
+            <div class="rider-avatar-lg" id="rprof-avatar-initial" style="background:#ffffff;color:#0f4c29;">R</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:800;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="rprof-name">Rider Name</div>
+              <div style="font-size:0.77rem;opacity:0.9;" id="rprof-phone-vehicle">Phone • Vehicle</div>
+              <div style="font-size:0.72rem;opacity:0.85;margin-top:0.1rem;" id="rprof-area">Service Area</div>
+            </div>
+          </div>
+
+          <div class="rider-profile-totals-bar">
+            <div class="rider-profile-total-col">
+              <span>Total Earning</span>
+              <strong id="rprof-total-earned">₱0.00</strong>
+            </div>
+            <div class="rider-profile-total-col">
+              <span>Completed</span>
+              <strong id="rprof-total-completed">0</strong>
+            </div>
+            <div class="rider-profile-total-col">
+              <span>COD to Remit</span>
+              <strong id="rider-cod-total" style="color:#ea580c;">₱0.00</strong>
+            </div>
+          </div>
+
+          <div class="rider-menu-list">
+            <button type="button" class="rider-menu-row" onclick="switchRiderTab('available')">
+              <span>📦 Available Pickups</span>
+              <span style="color:var(--muted);">›</span>
+            </button>
+            <button type="button" class="rider-menu-row" onclick="switchRiderTab('active')">
+              <span>🛵 Active Deliveries</span>
+              <span style="color:var(--muted);">›</span>
+            </button>
+            <button type="button" class="rider-menu-row" onclick="toggleEarningsHistoryPanel()">
+              <span>💰 Earnings &amp; Completed History</span>
+              <span id="rprof-history-chevron" style="color:var(--muted);">⌄</span>
+            </button>
+            <button type="button" class="rider-menu-row" onclick="triggerRiderPwaInstall()">
+              <span>📲 Install Rider App</span>
+              <span style="color:var(--muted);">›</span>
+            </button>
+            <button type="button" class="rider-menu-row" onclick="window.location.href='https://markethubonline.github.io/Market_Hub_Shop_Online/'">
+              <span>🏪 Back to MarketHub Store</span>
+              <span style="color:var(--muted);">›</span>
+            </button>
+            <button type="button" class="rider-menu-row is-danger" onclick="riderSignOut()">
+              <span>🚪 Log out</span>
+              <span>›</span>
+            </button>
+          </div>
+
+          <div id="rtab-earnings" class="rider-mobile-card" style="margin-top:0;">
+            <div class="row-between" style="margin-bottom:0.5rem;">
+              <h4 style="margin:0;color:var(--primary-deep);">💰 Completed Deliveries</h4>
+              <button type="button" class="secondary sm" onclick="loadRiderDashboard()">↻ Refresh</button>
+            </div>
+            <div id="rider-earnings-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FIXED MOBILE BOTTOM NAVIGATION -->
+    <nav id="rider-bottom-nav" class="rider-bottom-nav hidden" aria-label="Rider Bottom Navigation">
+      <button type="button" id="rtab-btn-home" class="rider-bnav-btn active" onclick="switchRiderTab('home')">
+        <span class="rider-bnav-icon">🏠</span>
+        <span>Home</span>
+      </button>
+      <button type="button" id="rtab-btn-available" class="rider-bnav-btn" onclick="switchRiderTab('available')">
+        <span id="rnav-badge-avail" class="rider-bnav-badge hidden">0</span>
+        <span class="rider-bnav-icon">📦</span>
+        <span>Pickups</span>
+      </button>
+      <button type="button" id="rtab-btn-active" class="rider-bnav-btn" onclick="switchRiderTab('active')">
+        <span id="rnav-badge-active" class="rider-bnav-badge hidden">0</span>
+        <span class="rider-bnav-icon">🛵</span>
+        <span>Deliveries</span>
+      </button>
+      <button type="button" id="rtab-btn-profile" class="rider-bnav-btn" onclick="switchRiderTab('profile')">
+        <span class="rider-bnav-icon">👤</span>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- INSTALL APP GUIDE MODAL -->
+  <div id="rider-pwa-guide-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeRiderPwaGuide()">
+    <div class="modal" style="max-width:410px;">
+      <div class="row-between" style="margin-bottom:0.75rem;">
+        <h3 style="margin:0;color:var(--primary-deep);">📲 Install MarketHub Rider</h3>
+        <button type="button" class="secondary sm" onclick="closeRiderPwaGuide()">✕</button>
+      </div>
+      <div id="rider-pwa-guide-body" style="font-size:0.86rem;line-height:1.55;color:var(--text-secondary);"></div>
+      <div style="margin-top:1rem;display:flex;justify-content:flex-end;">
+        <button type="button" class="shop-cta sm" onclick="closeRiderPwaGuide()">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="pod-file-input" accept="image/*" capture="environment" class="hidden" onchange="handlePodFileSelected(event)" />
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    window.__riderAuthMode = 'signin';
+    window.switchRiderAuthTab = function(mode) {
+      window.__riderAuthMode = mode;
+      var sIn = document.getElementById('rider-tab-signin');
+      var sUp = document.getElementById('rider-tab-signup');
+      var wrap = document.getElementById('rider-signup-name-wrap');
+      var nameInp = document.getElementById('rider-signup-name');
+      var btn = document.getElementById('rider-auth-submit-btn');
+      var msg = document.getElementById('rider-auth-msg');
+      if (sIn) sIn.classList.toggle('active', mode === 'signin');
+      if (sUp) sUp.classList.toggle('active', mode === 'signup');
+      if (wrap) wrap.classList.toggle('hidden', mode !== 'signup');
+      if (nameInp) nameInp.required = (mode === 'signup');
+      if (btn) btn.textContent = mode === 'signin' ? 'Sign In to Rider App' : 'Create Rider Account';
+      if (msg) { msg.classList.add('hidden'); msg.textContent = ''; }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="js/rider.js?v=20261207_02"></script>
+</body>
+</html>

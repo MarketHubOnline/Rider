@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "MarketHub Rider — Delivery & Pickup App",
+  "short_name": "MH Rider",
+  "description": "Dedicated delivery & parcel pickup app for MarketHub Riders.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f9f6",
+  "theme_color": "#0f4c29",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
