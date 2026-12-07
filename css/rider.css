@@ -319,6 +319,9 @@ body.rider-body {
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
+.rider-quick-grid-4.is-3col {
+  grid-template-columns: repeat(3, 1fr);
+}
 
 .rider-quick-tile {
   background: #ffffff;
