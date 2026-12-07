@@ -1,7 +1,6 @@
-/* ========================================================
+/* =========================================================
    MARKETHUB RIDER — MOBILE-FIRST APP INTERFACE
-   Layout inspired by modern mobile ride/delivery app UI
-   Color Palette: MarketHub Fresh Green & Orange
+   Grab-inspired visual polish + MarketHub Fresh Green & Orange
    ========================================================= */
 
 body.rider-body {
@@ -43,30 +42,38 @@ body.rider-body {
 .rider-topbar-brand {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   font-weight: 800;
-  font-size: 1.05rem;
+  font-size: 1.06rem;
   letter-spacing: -0.02em;
   cursor: pointer;
 }
 
 .rider-topbar-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   background: #ffffff;
   color: #15803d;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.05rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
+
+.rider-topbar-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .rider-topbar-actions {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .rider-install-pill {
@@ -74,7 +81,7 @@ body.rider-body {
   color: #ffffff;
   border: none;
   border-radius: 999px;
-  padding: 0.34rem 0.72rem;
+  padding: 0.36rem 0.78rem;
   font-size: 0.74rem;
   font-weight: 800;
   display: inline-flex;
@@ -83,20 +90,19 @@ body.rider-body {
   box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
 }
 
-.rider-store-link {
+.rider-refresh-pill {
   background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
-  padding: 0.32rem 0.68rem;
-  font-size: 0.73rem;
+  padding: 0.34rem 0.68rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
 }
-.rider-store-link:hover {
+.rider-refresh-pill:hover {
   background: rgba(255, 255, 255, 0.26);
 }
 
@@ -111,18 +117,90 @@ body.rider-body {
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 1.25rem 1.1rem;
+  padding: 1.2rem 1.1rem;
   box-shadow: var(--shadow-sm);
-  margin-top: 0.5rem;
+  margin-top: 0.45rem;
 }
 
-/* Profile Header Row (Screen 1 & 2 top area) */
+/* Realistic Image Hero Banner (Matches MarketHub Shop hero-banner.jpg style) */
+.rider-hero-banner {
+  background-color: #e6f9ef;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(236, 253, 245, 0.08) 0%,
+      rgba(236, 253, 245, 0.88) 26%,
+      rgba(236, 253, 245, 0.88) 74%,
+      rgba(236, 253, 245, 0.08) 100%
+    ),
+    url('../rider-banner.jpg');
+  background-size: cover;
+  background-position: center;
+  border-radius: 16px;
+  padding: 1.05rem 16%;
+  min-height: 156px;
+  margin-bottom: 0.95rem;
+  color: var(--primary-deep);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid #bbf7d0;
+}
+
+.rider-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(22, 163, 74, 0.14);
+  color: var(--primary-dark);
+  border: 1px solid rgba(22, 163, 74, 0.3);
+  padding: 0.18rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.35rem;
+}
+
+.rider-hero-banner-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.14rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #0f3d22;
+}
+
+.rider-hero-banner-sub {
+  margin: 0 0 0.65rem;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.rider-hero-cta {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.44rem 0.95rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  box-shadow: 0 4px 10px rgba(249, 115, 22, 0.3);
+}
+
+/* Profile Header Row */
 .rider-hero-profile {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.35rem 0.15rem 0.85rem;
+  padding: 0.2rem 0.15rem 0.75rem;
 }
 
 .rider-hero-left {
@@ -179,85 +257,19 @@ body.rider-body {
   border-color: #86efac;
 }
 
-/* Featured Green Banner Card (replaces blue promo card in Screen 1) */
-.rider-featured-banner {
-  background: linear-gradient(135deg, #0f4c29 0%, #15803d 60%, #16a34a 100%);
-  color: #ffffff;
-  border-radius: 16px;
-  padding: 1.1rem 1.15rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.95rem;
-  box-shadow: 0 8px 20px rgba(15, 76, 41, 0.22);
-  position: relative;
-  overflow: hidden;
-}
-
-.rider-featured-banner::after {
-  content: "";
-  position: absolute;
-  right: -24px;
-  bottom: -24px;
-  width: 110px;
-  height: 110px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  pointer-events: none;
-}
-
-.rider-featured-title {
-  font-size: 1.05rem;
-  font-weight: 800;
-  line-height: 1.25;
-  margin: 0 0 0.25rem;
-}
-
-.rider-featured-sub {
-  font-size: 0.77rem;
-  opacity: 0.9;
-  margin: 0 0 0.65rem;
-}
-
-.rider-featured-link {
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 8px;
-  padding: 0.36rem 0.78rem;
-  font-size: 0.76rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.rider-featured-badge-icon {
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.16);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.9rem;
-  flex-shrink: 0;
-}
-
-/* 3-Column Stat Pills (Screen 2 Today's Stats) */
+/* 3-Column Stat Pills */
 .rider-stats-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.55rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.95rem;
 }
 
 .rider-stat-box {
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 0.72rem 0.5rem;
+  padding: 0.7rem 0.45rem;
   text-align: center;
   box-shadow: var(--shadow-xs);
 }
@@ -273,7 +285,7 @@ body.rider-body {
   font-size: 1.02rem;
   font-weight: 800;
   color: var(--primary-deep);
-  margin-top: 0.28rem;
+  margin-top: 0.25rem;
 }
 
 /* Section Heading Row */
@@ -300,35 +312,49 @@ body.rider-body {
   font-weight: 700;
 }
 
-/* 2x2 Quick Action Pills (Screen 1 & 2 Bookings Grid) */
-.rider-quick-grid {
+/* Grab-Style Quick Service Tiles (4 Columns) */
+.rider-quick-grid-4 {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.55rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
-.rider-quick-pill {
+.rider-quick-tile {
   background: #ffffff;
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 0.68rem 0.7rem;
-  font-size: 0.79rem;
+  border-radius: 14px;
+  padding: 0.65rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  font-size: 0.72rem;
   font-weight: 700;
+  box-shadow: var(--shadow-xs);
+}
+.rider-quick-tile:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.rider-tile-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.42rem;
-  box-shadow: var(--shadow-xs);
+  font-size: 1.28rem;
 }
-.rider-quick-pill:hover {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  color: var(--primary-deep);
-}
+.rider-tile-icon.green { background: #dcfce7; }
+.rider-tile-icon.orange { background: #ffedd5; }
+.rider-tile-icon.amber { background: #fef3c7; }
+.rider-tile-icon.teal { background: #ccfbf1; }
 
-/* Route-Style Order / Pickup Cards (Screen 1 & 2 Cards) */
+/* Route-Style Order / Pickup Cards with Item Thumbnail */
 .rider-job-card {
   background: #ffffff;
   border: 1px solid var(--border);
@@ -347,8 +373,25 @@ body.rider-body {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 0.5rem;
+  gap: 0.6rem;
   margin-bottom: 0.65rem;
+}
+
+.rider-job-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.rider-item-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: #f0fdf4;
+  flex-shrink: 0;
 }
 
 .rider-fee-tag {
@@ -443,7 +486,7 @@ body.rider-body {
   min-width: 120px;
 }
 
-/* Sticky Online / Offline Action Bar (Screen 2 bottom button) */
+/* Sticky Online / Offline Action Bar */
 .rider-online-bar {
   background: #ffffff;
   border: 1px solid var(--border);
@@ -469,7 +512,7 @@ body.rider-body {
   background: #475569;
 }
 
-/* Profile Tab (Screen 3 layout in MarketHub Green) */
+/* Profile Tab */
 .rider-profile-header-card {
   background: linear-gradient(135deg, #0f4c29 0%, #15803d 100%);
   color: #ffffff;
