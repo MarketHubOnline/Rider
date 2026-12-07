@@ -1,7 +1,11 @@
-const CACHE_NAME = 'markethub-rider-v1-20261207_01';
+const CACHE_NAME = 'markethub-rider-v2-20261207_02';
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(['./', './index.html']).catch(() => {}))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -22,21 +26,6 @@ self.addEventListener('message', (event) => {
   }
 });
 
-function fetchWithTimeout(request, timeoutMs = 3000) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Network timeout')), timeoutMs);
-    fetch(request)
-      .then((res) => {
-        clearTimeout(timer);
-        resolve(res);
-      })
-      .catch((err) => {
-        clearTimeout(timer);
-        reject(err);
-      });
-  });
-}
-
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -50,9 +39,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Navigation requests: Network-first without artificial 3s abort, fallback to cached ./ or ./index.html
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetchWithTimeout(new Request(event.request, { cache: 'no-store' }), 3000)
+      fetch(event.request)
         .then((res) => {
           if (res && res.ok) {
             const clone = res.clone();
@@ -63,14 +53,15 @@ self.addEventListener('fetch', (event) => {
         .catch(async () => {
           return (
             (await caches.match(event.request)) ||
-            (await caches.match('./index.html')) ||
-            Response.error()
+            (await caches.match('./')) ||
+            (await caches.match('./index.html'))
           );
         })
     );
     return;
   }
 
+  // Static assets (CSS, JS, images): Stale-While-Revalidate
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)
