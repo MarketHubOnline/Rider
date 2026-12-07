@@ -525,6 +525,16 @@ export async function loadRiderDashboard() {
   renderCompletedHistory();
 }
 
+
+function extractWeightLabel(o) {
+  const notes = String(o?.delivery_notes || '');
+  const m = notes.match(/\[Weight:\s*([^|\]]+)/i);
+  if (m && m[1]) return m[1].trim();
+  const items = Array.isArray(o?.items) ? o.items : [];
+  const est = items.reduce((s, i) => s + (Math.max(0.1, Number(i?.weight_kg || 0.5)) * Number(i?.qty || 1)), 0);
+  return `${est.toFixed(1)}kg`;
+}
+
 function getOrderThumbUrl(o) {
   const items = Array.isArray(o?.items) ? o.items : [];
   const firstImg = items.find(i => i?.image_url)?.image_url;
@@ -548,7 +558,7 @@ function buildPickupCardHtml(o) {
               <span class="badge status-pending" style="margin-left:0.3rem;">PICKUP</span>
             </div>
             <div style="font-size:0.73rem;color:var(--muted);margin-top:0.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              ${qtySum} item(s) • ${escapeHtml(o.shop_name || seller.shop_name || 'Seller')}
+              ${qtySum} item(s) • ⚖️ ${escapeHtml(extractWeightLabel(o))} • ${escapeHtml(o.shop_name || seller.shop_name || 'Seller')}
             </div>
           </div>
         </div>
@@ -596,9 +606,9 @@ function buildActiveCardHtml(o) {
               <span class="badge status-${escapeHtml(o.status)}" style="margin-left:0.3rem;">${escapeHtml(String(o.status).replace(/_/g, ' '))}</span>
             </div>
             <div style="font-size:0.73rem;color:var(--muted);margin-top:0.15rem;">
-              ${o.payment_method === 'COD'
-                ? `💵 Collect COD: <strong style="color:#b45309;">${formatPeso(o.total_amount)}</strong>`
-                : '✅ Already Paid via QR'}
+              ⚖️ ${escapeHtml(extractWeightLabel(o))} • ${o.payment_method === 'COD'
+                ? `💵 COD: <strong style="color:#b45309;">${formatPeso(o.total_amount)}</strong>`
+                : '✅ Paid via QR'}
             </div>
           </div>
         </div>
