@@ -269,17 +269,21 @@
             </div>
           </div>
 
-          <div class="rider-profile-totals-bar">
+          <div class="rider-profile-totals-bar" style="grid-template-columns:repeat(4,1fr);">
             <div class="rider-profile-total-col">
-              <span>Total Earning</span>
+              <span>Net (80%)</span>
               <strong id="rprof-total-earned">₱0.00</strong>
+            </div>
+            <div class="rider-profile-total-col">
+              <span>App Fee (20%)</span>
+              <strong id="rprof-total-comm" style="color:#b45309;">₱0.00</strong>
             </div>
             <div class="rider-profile-total-col">
               <span>Completed</span>
               <strong id="rprof-total-completed">0</strong>
             </div>
             <div class="rider-profile-total-col">
-              <span>COD to Remit</span>
+              <span>To Remit</span>
               <strong id="rider-cod-total" style="color:#ea580c;">₱0.00</strong>
             </div>
           </div>
@@ -301,10 +305,25 @@
               <span>📲 Install Rider App</span>
               <span style="color:var(--muted);">›</span>
             </button>
+            <button type="button" class="rider-menu-row is-danger" onclick="requestRiderTermination()">
+              <span>⚠️ Apply to Terminate Account</span>
+              <span>›</span>
+            </button>
             <button type="button" class="rider-menu-row is-danger" onclick="riderSignOut()">
               <span>🚪 Log out</span>
               <span>›</span>
             </button>
+          </div>
+
+          <div id="rtab-remittance" class="rider-mobile-card" style="margin-top:0;margin-bottom:0.85rem;">
+            <div class="row-between" style="margin-bottom:0.5rem;">
+              <div>
+                <h4 style="margin:0;color:var(--primary-deep);">🧮 Store Remittance Calculator</h4>
+                <p style="margin:0.12rem 0 0;font-size:0.73rem;color:var(--muted);">Auto-deducts your fare &amp; paid online receipts per store. Clears once marked remitted.</p>
+              </div>
+              <button type="button" class="secondary sm" onclick="loadRiderDashboard()">↻</button>
+            </div>
+            <div id="rider-remittance-list"></div>
           </div>
 
           <div id="rtab-earnings" class="rider-mobile-card" style="margin-top:0;">
@@ -377,6 +396,6 @@
     };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module" src="js/rider.js?v=20261207_04"></script>
+  <script type="module" src="js/rider.js?v=20261207_05"></script>
 </body>
 </html>
